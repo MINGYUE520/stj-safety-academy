@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>每一条信息，都值得被保护。</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="viewport-host">
+      <div id="stage-1920" aria-live="polite">
+        <!-- ==================== 正式首页（16:9 原版课堂全景封面 + 底部开始授课按钮） ==================== -->
+        <section id="home-screen" class="screen-layer active">
+          <div class="home-backdrop-wrap">
+            <img
+              src="./assets/classroom-scene.webp"
+              alt="思图佳安全学院课堂全景"
+              class="home-backdrop-img"
+              draggable="false"
+            />
+          </div>
+
+          <button type="button" id="btn-start-course" class="btn-start-primary">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" class="icon-play-line">
+              <polygon
+                points="6,4 20,12 6,20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.4"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>开始授课</span>
+          </button>
+        </section>
+
+        <!-- ==================== 正式播放大屏（严格仅保留六要素） ==================== -->
+        <section id="lesson-screen" class="screen-layer" hidden>
+          <!-- 要素 1：当前教学标题（第01节第一屏即呈现 H1 主标题） + 要素 6：可选法条原文入口 -->
+          <header id="lesson-header">
+            <h1 id="lesson-title">每一条信息，都值得被保护。</h1>
+            <div class="header-actions">
+              <button
+                type="button"
+                id="btn-open-chapters"
+                class="btn-subtle-entry"
+                aria-expanded="false"
+                aria-controls="chapter-drawer"
+              >
+                章节目录
+              </button>
+              <button
+                type="button"
+                id="btn-open-law"
+                class="btn-subtle-entry"
+                aria-expanded="false"
+                aria-controls="law-drawer"
+              >
+                法条原文
+              </button>
+            </div>
+          </header>
+
+          <!-- 要素 2：与当前讲解直接相关的动画区域 + 原版公仔形象 -->
+          <main id="animation-theater">
+            <div id="scene-canvas"></div>
+            <div id="audio-error-banner" role="alert" hidden></div>
+            <div id="stage-coach-anchor" data-layout="side" data-playing="false">
+              <img
+                src="./assets/coach-mascot.webp"
+                alt="思图佳安全教练"
+                class="stage-coach-img"
+                draggable="false"
+              />
+            </div>
+          </main>
+
+          <!-- 要素 3：当前核心结论 -->
+          <div id="takeaway-band">
+            <p id="lesson-takeaway"></p>
+          </div>
+
+          <!-- 要素 4：独立安全区域字幕（最多两行，绝不遮挡动画与胸牌） -->
+          <div id="subtitle-safe-zone">
+            <p id="subtitle-line"></p>
+          </div>
+
+          <!-- 要素 5：必要播放控制栏（播放中静置自动隐藏；暂停或聚焦保持可见） -->
+          <nav id="control-dock" class="controls-visible" aria-label="播放控制">
+            <div class="scrubber-row">
+              <input
+                type="range"
+                id="progress-slider"
+                min="0"
+                max="1000"
+                value="0"
+                step="1"
+                aria-label="当前片段播放进度"
+              />
+              <span id="time-remaining" class="time-readout">剩余 24:00</span>
+            </div>
+
+            <div class="controls-main-row">
+              <div class="controls-group">
+                <button type="button" id="btn-prev" class="ctrl-btn" title="上一段 (←)">
+                  上一段
+                </button>
+                <button type="button" id="btn-play-pause" class="ctrl-btn ctrl-btn-primary" title="播放/暂停 (空格)">
+                  播放
+                </button>
+                <button type="button" id="btn-next" class="ctrl-btn" title="下一段 (→)">
+                  下一段
+                </button>
+                <button type="button" id="btn-replay" class="ctrl-btn" title="重播当前段">
+                  重播本段
+                </button>
+              </div>
+
+              <div class="controls-group">
+                <button type="button" id="btn-play-mode" class="ctrl-btn" data-mode="continuous">
+                  连续播放
+                </button>
+                <button type="button" id="btn-subtitle-toggle" class="ctrl-btn" data-on="true">
+                  字幕：开
+                </button>
+                <button type="button" id="btn-mute" class="ctrl-btn">
+                  静音
+                </button>
+                <input
+                  type="range"
+                  id="volume-slider"
+                  min="0"
+                  max="100"
+                  value="100"
+                  aria-label="音量"
+                />
+                <button type="button" id="btn-fullscreen" class="ctrl-btn" title="全屏切换 (F)">
+                  全屏
+                </button>
+              </div>
+            </div>
+          </nav>
+
+          <!-- 默认隐藏的章节目录抽屉 -->
+          <aside id="chapter-drawer" class="side-drawer" hidden aria-label="章节与片段目录">
+            <div class="drawer-header">
+              <h3>课程目录</h3>
+              <button type="button" id="btn-close-chapters" class="drawer-close-btn">关闭</button>
+            </div>
+            <div id="chapter-list-body" class="drawer-body"></div>
+          </aside>
+
+          <!-- 默认隐藏的74条法条原文抽屉 -->
+          <aside id="law-drawer" class="side-drawer" hidden aria-label="个人信息保护法原文">
+            <div class="drawer-header">
+              <h3>《中华人民共和国个人信息保护法》原文</h3>
+              <button type="button" id="btn-close-law" class="drawer-close-btn">关闭</button>
+            </div>
+            <div class="drawer-search-bar">
+              <input
+                type="search"
+                id="law-search-input"
+                placeholder="输入条号（如 第4条、28、57）或关键词查找原文"
+                autocomplete="off"
+              />
+              <button type="button" id="btn-filter-current-law" class="btn-law-chip active">
+                本节相关法条
+              </button>
+              <button type="button" id="btn-filter-all-law" class="btn-law-chip">
+                全部74条
+              </button>
+            </div>
+            <div id="law-list-body" class="drawer-body"></div>
+          </aside>
+        </section>
+      </div>
+    </div>
+
+    <script src="./data/law.js"></script>
+    <script src="./data/course.js"></script>
+    <script src="./data/timeline.js"></script>
+    <script src="./scenes.js"></script>
+    <script src="./player.js"></script>
+  </body>
+</html>
